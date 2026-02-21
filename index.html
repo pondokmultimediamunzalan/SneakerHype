@@ -1,0 +1,523 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Search, 
+  ShoppingBag, 
+  User, 
+  Heart, 
+  ChevronRight, 
+  ShieldCheck, 
+  Zap, 
+  X, 
+  Menu,
+  Star,
+  CheckCircle2,
+  TrendingUp
+} from 'lucide-react';
+
+// --- DATA MOCKUP SNEAKERS ---
+const SNEAKERS_DATA = [
+  {
+    id: 1,
+    brand: 'Jordan',
+    name: 'Air Jordan 1 Retro High OG Chicago Lost and Found',
+    price: 7500000,
+    originalPrice: 8500000,
+    image: 'https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&q=80&w=800',
+    category: 'Jordan',
+    condition: 'Brand New',
+    trending: true,
+  },
+  {
+    id: 2,
+    brand: 'Nike',
+    name: 'Nike Dunk Low Retro White Black Panda',
+    price: 2100000,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1612821745127-53855be9cbd1?auto=format&fit=crop&q=80&w=800',
+    category: 'Nike',
+    condition: 'Brand New',
+    trending: true,
+  },
+  {
+    id: 3,
+    brand: 'Adidas',
+    name: 'Yeezy Boost 350 V2 Zebra',
+    price: 5200000,
+    originalPrice: 6000000,
+    image: 'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&q=80&w=800',
+    category: 'Adidas',
+    condition: 'Brand New',
+    trending: false,
+  },
+  {
+    id: 4,
+    brand: 'Nike',
+    name: 'Nike Air Force 1 Low x Travis Scott Cactus Jack',
+    price: 12500000,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&q=80&w=800',
+    category: 'Nike',
+    condition: 'Brand New',
+    trending: true,
+  },
+  {
+    id: 5,
+    brand: 'Jordan',
+    name: 'Air Jordan 4 Retro Black Canvas',
+    price: 5800000,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&q=80&w=800',
+    category: 'Jordan',
+    condition: 'Brand New',
+    trending: false,
+  },
+  {
+    id: 6,
+    brand: 'Nike',
+    name: 'Nike Air Max 1/97 Sean Wotherspoon',
+    price: 18000000,
+    originalPrice: 20000000,
+    image: 'https://images.unsplash.com/photo-1584735174965-c7145717b070?auto=format&fit=crop&q=80&w=800',
+    category: 'Nike',
+    condition: 'Used - Excellent',
+    trending: true,
+  },
+  {
+    id: 7,
+    brand: 'New Balance',
+    name: 'New Balance 550 White Green',
+    price: 2400000,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&q=80&w=800',
+    category: 'New Balance',
+    condition: 'Brand New',
+    trending: false,
+  },
+  {
+    id: 8,
+    brand: 'Jordan',
+    name: 'Air Jordan 1 Low Travis Scott Reverse Mocha',
+    price: 19500000,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&q=80&w=800',
+    category: 'Jordan',
+    condition: 'Brand New',
+    trending: true,
+  }
+];
+
+const BRANDS = ['Semua', 'Nike', 'Jordan', 'Adidas', 'New Balance'];
+const SHOE_SIZES = ['38', '39', '40', '41', '42', '43', '44', '45'];
+
+// --- UTILITAS FORMAT HARGA ---
+const formatRupiah = (number) => {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0
+  }).format(number);
+};
+
+export default function App() {
+  const [activeCategory, setActiveCategory] = useState('Semua');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [cartCount, setCartCount] = useState(0);
+  const [toastMessage, setToastMessage] = useState('');
+  const [selectedSize, setSelectedSize] = useState(null);
+
+  // Efek menghilangkan toast otomatis
+  useEffect(() => {
+    if (toastMessage) {
+      const timer = setTimeout(() => setToastMessage(''), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [toastMessage]);
+
+  // Filter produk
+  const filteredProducts = SNEAKERS_DATA.filter((item) => {
+    const matchCategory = activeCategory === 'Semua' || item.category === activeCategory;
+    const matchSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                        item.brand.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCategory && matchSearch;
+  });
+
+  const handleAddToCart = (product) => {
+    if (!selectedSize && selectedProduct) {
+      setToastMessage('Pilih ukuran sepatu terlebih dahulu!');
+      return;
+    }
+    setCartCount(prev => prev + 1);
+    setToastMessage(`Berhasil menambahkan ${product.name} (Ukuran: ${selectedSize || 'Default'}) ke keranjang!`);
+    if(selectedProduct) setSelectedProduct(null); // Tutup modal jika dari modal
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-slate-900 selection:bg-black selection:text-white">
+      
+      {/* --- NAVBAR --- */}
+      <nav className="sticky top-0 z-40 w-full bg-white/80 backdrop-blur-md border-b border-gray-100 transition-all">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-20">
+            {/* Logo */}
+            <div className="flex items-center gap-2 cursor-pointer">
+              <Zap className="h-8 w-8 text-black fill-black" />
+              <span className="font-extrabold text-2xl tracking-tighter uppercase">Sneaker<span className="text-gray-400">Hype</span></span>
+            </div>
+
+            {/* Search Bar (Desktop) */}
+            <div className="hidden md:flex flex-1 max-w-xl mx-8 relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Search className="h-5 w-5 text-gray-400" />
+              </div>
+              <input
+                type="text"
+                className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-full leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-black focus:border-black transition-all sm:text-sm"
+                placeholder="Cari Jordan, Yeezy, Nike..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            {/* Icons */}
+            <div className="flex items-center space-x-6">
+              <button className="text-gray-600 hover:text-black transition-colors hidden sm:block">
+                <Heart className="h-6 w-6" />
+              </button>
+              <button className="text-gray-600 hover:text-black transition-colors hidden sm:block">
+                <User className="h-6 w-6" />
+              </button>
+              <button className="text-gray-600 hover:text-black transition-colors relative flex items-center group">
+                <div className="relative">
+                  <ShoppingBag className="h-6 w-6" />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center animate-pulse">
+                      {cartCount}
+                    </span>
+                  )}
+                </div>
+              </button>
+              <button className="md:hidden text-gray-600 hover:text-black">
+                <Menu className="h-6 w-6" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* --- TOAST NOTIFICATION --- */}
+      {toastMessage && (
+        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-50 animate-fade-in-down">
+          <div className="bg-black text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 text-sm font-medium">
+            <CheckCircle2 className="h-5 w-5 text-green-400" />
+            {toastMessage}
+          </div>
+        </div>
+      )}
+
+      {/* --- HERO SECTION --- */}
+      {!searchQuery && (
+        <div className="relative bg-black overflow-hidden">
+          <div className="absolute inset-0">
+            <img 
+              src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&q=80&w=1600" 
+              alt="Hero Background" 
+              className="w-full h-full object-cover opacity-40 mix-blend-overlay"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+          </div>
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32 flex flex-col items-center text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm text-white text-xs font-semibold uppercase tracking-wider mb-6">
+              <Zap className="h-3 w-3 text-yellow-400 fill-yellow-400" /> Rilisan Terbatas
+            </div>
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight mb-6">
+              OTENTIK. <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-200 to-gray-500">TERPERCAYA.</span><br />HYPE.
+            </h1>
+            <p className="mt-4 text-lg md:text-xl text-gray-300 max-w-2xl mx-auto mb-10 font-light">
+              Platform jual beli sneakers No. 1 di Indonesia. Garansi 100% original dengan proses verifikasi ketat oleh ahlinya.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button className="px-8 py-4 bg-white text-black font-bold rounded-full hover:bg-gray-100 hover:scale-105 transition-all shadow-xl shadow-white/10">
+                Belanja Sekarang
+              </button>
+              <button className="px-8 py-4 bg-transparent text-white border border-white font-bold rounded-full hover:bg-white/10 transition-all">
+                Mulai Berjualan
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* --- TRUST BADGES --- */}
+      <div className="bg-white py-6 border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-center md:justify-between items-center gap-6 text-sm font-medium text-gray-600">
+          <div className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-green-500" /> 100% Dijamin Asli</div>
+          <div className="flex items-center gap-2"><TrendingUp className="h-5 w-5 text-blue-500" /> Harga Pasar Real-time</div>
+          <div className="flex items-center gap-2"><Zap className="h-5 w-5 text-yellow-500" /> Pengiriman Cepat</div>
+        </div>
+      </div>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        {/* --- SECTION HEADER & FILTER --- */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+          <div>
+            <h2 className="text-3xl font-extrabold tracking-tight">Etalase Sneakers</h2>
+            <p className="text-gray-500 mt-1">Temukan sepatu impianmu dari koleksi terbaik kami.</p>
+          </div>
+          
+          {/* Brand Filter */}
+          <div className="flex overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 hide-scrollbar gap-2">
+            {BRANDS.map((brand) => (
+              <button
+                key={brand}
+                onClick={() => setActiveCategory(brand)}
+                className={`whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+                  activeCategory === brand 
+                    ? 'bg-black text-white shadow-md' 
+                    : 'bg-white text-gray-600 border border-gray-200 hover:border-black hover:text-black'
+                }`}
+              >
+                {brand}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* --- PRODUCT GRID --- */}
+        {filteredProducts.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            {filteredProducts.map((product) => (
+              <div 
+                key={product.id} 
+                className="group flex flex-col bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500 cursor-pointer"
+                onClick={() => { setSelectedProduct(product); setSelectedSize(null); }}
+              >
+                {/* Image Box */}
+                <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
+                  {/* Badges */}
+                  <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
+                    {product.trending && (
+                      <span className="bg-black text-white text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-wide flex items-center gap-1">
+                        <TrendingUp className="w-3 h-3" /> Trending
+                      </span>
+                    )}
+                  </div>
+                  <button className="absolute top-4 right-4 z-10 p-2 bg-white/50 backdrop-blur-md rounded-full text-gray-600 hover:text-red-500 hover:bg-white transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
+                    <Heart className="w-5 h-5" />
+                  </button>
+                  
+                  <img 
+                    src={product.image} 
+                    alt={product.name} 
+                    className="w-full h-full object-cover mix-blend-multiply group-hover:scale-110 transition-transform duration-700 ease-in-out"
+                  />
+                </div>
+
+                {/* Content Box */}
+                <div className="p-5 flex flex-col flex-1">
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">{product.brand}</span>
+                  <h3 className="font-bold text-gray-900 leading-tight mb-3 line-clamp-2">{product.name}</h3>
+                  
+                  <div className="mt-auto pt-4 border-t border-gray-100 flex items-end justify-between">
+                    <div>
+                      <p className="text-[10px] text-gray-500 font-medium uppercase mb-0.5">Mulai dari</p>
+                      <p className="font-extrabold text-lg text-black">{formatRupiah(product.price)}</p>
+                      {product.originalPrice && (
+                        <p className="text-xs text-gray-400 line-through mt-0.5">{formatRupiah(product.originalPrice)}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20 bg-white rounded-3xl border border-gray-100">
+            <h3 className="text-xl font-bold text-gray-900 mb-2">Tidak ditemukan</h3>
+            <p className="text-gray-500">Maaf, tidak ada sneakers yang cocok dengan pencarianmu.</p>
+            <button 
+              onClick={() => {setSearchQuery(''); setActiveCategory('Semua');}}
+              className="mt-4 px-6 py-2 bg-black text-white rounded-full text-sm font-semibold hover:bg-gray-800"
+            >
+              Reset Pencarian
+            </button>
+          </div>
+        )}
+      </main>
+
+      {/* --- QUICK VIEW MODAL --- */}
+      {selectedProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+          <div 
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
+            onClick={() => setSelectedProduct(null)}
+          />
+          
+          <div className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row animate-in fade-in zoom-in duration-300 max-h-[90vh]">
+            
+            {/* Close Button */}
+            <button 
+              onClick={() => setSelectedProduct(null)}
+              className="absolute top-4 right-4 z-20 p-2 bg-white/80 backdrop-blur-md rounded-full text-gray-900 hover:bg-gray-100 transition-colors shadow-sm"
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            {/* Left Image Section */}
+            <div className="w-full md:w-1/2 bg-gray-100 relative min-h-[300px] md:min-h-full">
+              <img 
+                src={selectedProduct.image} 
+                alt={selectedProduct.name} 
+                className="absolute inset-0 w-full h-full object-cover mix-blend-multiply p-8 md:p-12"
+              />
+            </div>
+
+            {/* Right Details Section */}
+            <div className="w-full md:w-1/2 p-6 md:p-10 overflow-y-auto">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-sm font-extrabold text-gray-500 uppercase tracking-widest">{selectedProduct.brand}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-gray-300"></span>
+                <span className="text-sm font-medium text-green-600 flex items-center gap-1"><ShieldCheck className="w-4 h-4" /> Terverifikasi</span>
+              </div>
+              
+              <h2 className="text-2xl md:text-4xl font-extrabold text-black leading-tight mb-2">
+                {selectedProduct.name}
+              </h2>
+              
+              <p className="text-gray-500 text-sm mb-6">Kondisi: <span className="font-bold text-gray-900">{selectedProduct.condition}</span></p>
+              
+              <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 mb-8">
+                <p className="text-sm text-gray-500 font-medium mb-1">Harga Terendah Saat Ini</p>
+                <div className="text-3xl font-extrabold text-black mb-1">{formatRupiah(selectedProduct.price)}</div>
+                <p className="text-xs text-green-600 font-semibold flex items-center gap-1">
+                  <TrendingUp className="w-3 h-3" /> Harga stabil dalam 30 hari terakhir
+                </p>
+              </div>
+
+              {/* Size Selector */}
+              <div className="mb-8">
+                <div className="flex justify-between items-center mb-3">
+                  <h3 className="font-bold text-gray-900 text-sm">Pilih Ukuran (EU)</h3>
+                  <button className="text-xs font-semibold text-gray-500 underline">Panduan Ukuran</button>
+                </div>
+                <div className="grid grid-cols-4 gap-3">
+                  {SHOE_SIZES.map(size => (
+                    <button 
+                      key={size}
+                      onClick={() => setSelectedSize(size)}
+                      className={`py-3 border rounded-xl text-sm font-bold transition-all ${
+                        selectedSize === size 
+                          ? 'bg-black text-white border-black' 
+                          : 'bg-white text-gray-900 border-gray-200 hover:border-black'
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col gap-3">
+                <button 
+                  onClick={() => handleAddToCart(selectedProduct)}
+                  className="w-full py-4 bg-black text-white rounded-2xl font-bold text-lg hover:bg-gray-800 transition-colors shadow-lg shadow-black/20 flex items-center justify-center gap-2"
+                >
+                  <ShoppingBag className="w-5 h-5" /> Beli Sekarang
+                </button>
+                <button className="w-full py-4 bg-white text-black border-2 border-gray-200 rounded-2xl font-bold text-lg hover:border-black transition-colors">
+                  Tawarkan Harga / Jual
+                </button>
+              </div>
+
+              <div className="mt-6 flex items-center justify-center gap-4 text-xs font-medium text-gray-400">
+                <span className="flex items-center gap-1"><Zap className="w-4 h-4" /> Proses Instan</span>
+                <span className="flex items-center gap-1"><ShieldCheck className="w-4 h-4" /> Jaminan Uang Kembali</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* --- FOOTER --- */}
+      <footer className="bg-white border-t border-gray-200 pt-16 pb-8 mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            <div className="col-span-1 md:col-span-1">
+              <div className="flex items-center gap-2 mb-4">
+                <Zap className="h-6 w-6 text-black fill-black" />
+                <span className="font-extrabold text-xl tracking-tighter uppercase">Sneaker<span className="text-gray-400">Hype</span></span>
+              </div>
+              <p className="text-gray-500 text-sm leading-relaxed">
+                Marketplace sneakers paling terpercaya di Indonesia. Garansi keaslian untuk setiap pasang sepatu yang melewati fasilitas verifikasi kami.
+              </p>
+            </div>
+            
+            <div>
+              <h4 className="font-bold text-gray-900 mb-4 uppercase text-sm tracking-wider">Perusahaan</h4>
+              <ul className="space-y-3 text-sm text-gray-500">
+                <li><a href="#" className="hover:text-black transition-colors">Tentang Kami</a></li>
+                <li><a href="#" className="hover:text-black transition-colors">Karir</a></li>
+                <li><a href="#" className="hover:text-black transition-colors">Kebijakan Privasi</a></li>
+                <li><a href="#" className="hover:text-black transition-colors">Syarat & Ketentuan</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-gray-900 mb-4 uppercase text-sm tracking-wider">Bantuan</h4>
+              <ul className="space-y-3 text-sm text-gray-500">
+                <li><a href="#" className="hover:text-black transition-colors">Cara Membeli</a></li>
+                <li><a href="#" className="hover:text-black transition-colors">Cara Menjual</a></li>
+                <li><a href="#" className="hover:text-black transition-colors">Proses Autentikasi</a></li>
+                <li><a href="#" className="hover:text-black transition-colors">FAQ</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-gray-900 mb-4 uppercase text-sm tracking-wider">Dapatkan Info Rilisan</h4>
+              <p className="text-sm text-gray-500 mb-4">Subscribe untuk info drop terbaru dan diskon eksklusif.</p>
+              <div className="flex gap-2">
+                <input 
+                  type="email" 
+                  placeholder="Email kamu" 
+                  className="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-black"
+                />
+                <button className="px-4 py-2 bg-black text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors">
+                  Kirim
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div className="border-t border-gray-100 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-gray-400">
+            <p>© 2026 SneakerHype Indonesia. Hak Cipta Dilindungi.</p>
+            <div className="flex gap-4 mt-4 md:mt-0">
+              <a href="#" className="hover:text-gray-900 transition-colors">Instagram</a>
+              <a href="#" className="hover:text-gray-900 transition-colors">Twitter</a>
+              <a href="#" className="hover:text-gray-900 transition-colors">TikTok</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+      
+      {/* Tambahan animasi CSS khusus untuk modal */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes fadeInDown {
+          from { opacity: 0; transform: translate(-50%, -20px); }
+          to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .animate-fade-in-down {
+          animation: fadeInDown 0.4s ease-out forwards;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .hide-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}} />
+    </div>
+  );
+}
